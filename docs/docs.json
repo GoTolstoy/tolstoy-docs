@@ -32,6 +32,12 @@
               "agents/creative-skills",
               "agents/cli",
               "agents/ecommerce-analytics",
+              {
+                "group": "Partners",
+                "pages": [
+                  "agents/partners/shopvision"
+                ]
+              },
               "agents/retired-servers"
             ]
           },

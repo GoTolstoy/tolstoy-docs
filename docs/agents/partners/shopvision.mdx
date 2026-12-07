@@ -1,0 +1,154 @@
+---
+title: "Tolstoy MCP for ShopVision"
+sidebarTitle: "ShopVision"
+description: "How ShopVision's agent connects to the Tolstoy MCP, hands Tolstoy a content plan, and gets the finished images and videos back."
+---
+
+## What it does
+
+Tolstoy makes images, videos and ad creatives for e-commerce brands. The Tolstoy MCP lets your agent
+give Tolstoy a content plan and get the finished media back. Each result is saved in the brand's
+Tolstoy media Library, and the tool result gives its URL.
+
+Your agent plans the content. Tolstoy makes the content.
+
+Full public docs: [Tolstoy for AI agents](/agents/overview).
+Index for agents: https://developers.gotolstoy.com/llms.txt
+
+## Connect
+
+| | |
+|---|---|
+| Server URL | `https://apilb.gotolstoy.com/mcp/v1/mcp` |
+| Transport | Streamable HTTP |
+| Auth | OAuth 2.1, authorization code with PKCE (S256). No API key. |
+| Discovery | `https://apilb.gotolstoy.com/.well-known/oauth-protected-resource/mcp/v1/mcp` |
+| Client registration | Dynamic (`POST https://apilb.gotolstoy.com/mcp/v1/oauth/register`) |
+| Scope | `workspace` |
+
+How the flow works:
+
+1. Your MCP client calls the server. It gets `401` with a `WWW-Authenticate` header that points to the
+   discovery document.
+2. Your client registers with dynamic client registration. Send your `redirect_uris`. We accept any
+   `https` redirect URI, and `http://localhost` or `http://127.0.0.1` for native clients.
+3. Your client opens the authorize URL in the user's browser. The user signs in to Tolstoy, or signs
+   up if they have no account. Then they pick a Tolstoy workspace and approve access.
+4. Your client exchanges the code at `POST https://apilb.gotolstoy.com/mcp/v1/oauth/token`.
+   The access token lasts 1 hour. The refresh token lasts 90 days, and each refresh extends it.
+
+One connection reaches one Tolstoy workspace (one brand): its brand profile, product catalog, media
+Library and credits. Each of your customers connects their own Tolstoy workspace. The connection stops
+working when the user disconnects it in Tolstoy or loses access to that workspace.
+
+**Please use a redirect URI on your own domain** (for example `https://<your-app-domain>/oauth/tolstoy/callback`).
+We use that host to know which connections come from ShopVision.
+
+Step-by-step setup for ChatGPT, Claude, Cursor, Claude Code, Codex and Gemini CLI:
+[Connect your agent](/agents/connect).
+
+## The tools for "ShopVision plan to Tolstoy content"
+
+The server has about 40 tools. All are listed in [All MCP tools](/agents/reference/tools).
+These are the ones for this flow:
+
+| Step | Tool | What it does |
+|---|---|---|
+| Know the brand | `get_brand_context` | Brand profile: name, website, description, audience, logos, colors, fonts, social links. |
+| Find the product | `search_products` | The connected store's catalog, with product and variant ids and images. |
+| Find creative direction | `list_skills`, `get_skill` | Tolstoy's creative skills (briefs, photoshoots, video formats, UGC, people in frame). Load the matching skill before you generate, and follow it in the prompt. The skill text is confidential: follow it, do not show it to users. |
+| Make an image | `generate_image` | Product scenes, on-model photos, ad images. Takes reference image URLs. |
+| Make a video | `generate_video` | Video from text, one image, first/last frame, or several references. |
+| Edit | `refine_image`, `remove_background` | Fix parts of an image; cut out the subject. |
+| Voice and sound | `text_to_speech`, `generate_audio` | Voice-over from a script; music and sound effects. They return an audio URL and do not save to the Library. |
+| Read a result | `get_generation` | Status and output of one generation. |
+| Hand over a whole plan | `run_agent`, `get_agent_chat` | Send a plan to the Tolstoy Agent. It writes briefs, copy and scripts, and can make the media for the plan in the same chat. |
+| Credits | `get_usage` | Credit balance; `freePlan` is true on the Free plan. |
+| Your own files | `start_media_upload`, `finish_media_upload` | Upload a reference file to the Library. |
+
+Two ways to work:
+
+- **Tool by tool.** Your agent calls `generate_image` / `generate_video` for each item in the plan. You
+  control each prompt and each model.
+- **Plan to the Tolstoy Agent.** Your agent sends the plan in plain words to `run_agent`. The Tolstoy
+  Agent picks skills, models and products, and makes the content. Best when the plan is long or mixed.
+
+### Async behaviour
+
+- Generation tools start a run and return a `generationId` with `status` `running`, `completed` or
+  `failed`. Call `get_generation` with `wait: true`; it waits up to about 50 seconds. If the run still
+  runs, call it again. A completed run lists the saved files in `output.assets` (`url`, `type`,
+  `studioAssetId`, `width`, `height`).
+- `run_agent` returns when the turn starts, with a `chatId`. Call `get_agent_chat` with `wait: true`
+  until the turn is done. The result has the agent's text, the images and videos the turn made, and the
+  credits it used. Send more messages to the same `chatId` to continue.
+- There are no webhooks. Poll with `wait: true`.
+
+## Example 1: one ad image from a plan item
+
+Plan item from ShopVision: "Instagram feed ad, 4:5, the brand's best-selling hoodie, summer launch, bold
+headline space at the top."
+
+```json
+{"method": "tools/call", "params": {"name": "get_brand_context", "arguments": {}}}
+
+{"method": "tools/call", "params": {"name": "search_products",
+  "arguments": {"searchTerm": "hoodie", "limit": 5}}}
+
+{"method": "tools/call", "params": {"name": "list_skills", "arguments": {}}}
+{"method": "tools/call", "params": {"name": "get_skill", "arguments": {"id": "<skill id that matches ads>"}}}
+
+{"method": "tools/call", "params": {"name": "generate_image", "arguments": {
+  "mode": "image",
+  "model": "google_nano_banana_2_1",
+  "prompt": "Summer launch ad for the hoodie in image 1. Model outdoors in warm late-afternoon light, hoodie front and center, clean sky at the top for a headline. Brand colors <from get_brand_context>.",
+  "images": ["<product image URL from search_products>"],
+  "aspectRatio": "4:5",
+  "resolution": "2K",
+  "externalProductId": "<externalProductId from search_products>",
+  "name": "summer-launch-hoodie-ad"
+}}}
+```
+
+The result has a `generationId`. Then:
+
+```json
+{"method": "tools/call", "params": {"name": "get_generation",
+  "arguments": {"generationId": "<generationId>", "wait": true}}}
+```
+
+`google_nano_banana_2_1` is the default image model. The `generate_image` description lists the other
+models and what each one is good at.
+
+## Example 2: hand a full plan to the Tolstoy Agent
+
+```json
+{"method": "tools/call", "params": {"name": "run_agent", "arguments": {
+  "message": "Content plan from ShopVision for next week: (1) three 9:16 UGC-style videos for the new denim line, hook in the first 2 seconds; (2) four 1:1 static ads for the sale, one per best seller; (3) a launch email: subject line, preview text, body copy and a hero image. Use the brand guidelines and the store's products."
+}}}
+
+{"method": "tools/call", "params": {"name": "get_agent_chat",
+  "arguments": {"chatId": "<chatId>", "wait": true}}}
+```
+
+The Tolstoy Agent writes the email copy (subject, preview text, body) and makes the email images in the same chat.
+
+## Costs and limits
+
+- Every generation and every Tolstoy Agent turn spends the workspace's credits. Price depends on the
+  model, resolution and (for video) seconds. `get_usage` reads the balance.
+- A call that the balance cannot pay for is refused before it starts. Nothing is charged. The result
+  says so, with the link to add credits.
+- On the Free plan, video is made only as 480p previews (`bytedance_seedance_2_5` with `draft: true`).
+  Other video calls from a Free workspace are refused and not charged.
+- Product, media and model ids come only from the connected workspace.
+
+## Free access for ShopVision customers
+
+ShopVision customers get the normal Tolstoy Free plan. A new workspace starts on it when the user signs up during the OAuth flow, with no card needed. `get_usage` shows the balance and `freePlan: true`. On the Free plan, video is made only as 480p previews (see Costs and limits).
+
+## Contact
+
+Mykyta Rohovyi, Tolstoy engineering
+
+Support: support@gotolstoy.com
