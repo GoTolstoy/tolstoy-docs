@@ -32,6 +32,7 @@
               "agents/creative-skills",
               "agents/cli",
               "agents/ecommerce-analytics",
+              "agents/partners",
               "agents/retired-servers"
             ]
           },
