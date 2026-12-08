@@ -1,10 +1,13 @@
 ---
-title: "Tolstoy MCP for ShopVision"
-sidebarTitle: "ShopVision"
-description: "How ShopVision's agent connects to the Tolstoy MCP, hands Tolstoy a content plan, and gets the finished images and videos back."
+title: "Tolstoy MCP for partner platforms"
+sidebarTitle: "For partner platforms"
+description: "How a partner platform's agent connects to the Tolstoy MCP for its customers, hands Tolstoy a content plan, and gets the finished images and videos back."
 ---
 
 ## What it does
+
+This page is for a platform whose agent connects to the Tolstoy MCP for its customers. Each of your
+customers connects their own Tolstoy workspace, and your agent works in it for them.
 
 Tolstoy makes images, videos and ad creatives for e-commerce brands. The Tolstoy MCP lets your agent
 give Tolstoy a content plan and get the finished media back. Each result is saved in the brand's
@@ -41,13 +44,13 @@ One connection reaches one Tolstoy workspace (one brand): its brand profile, pro
 Library and credits. Each of your customers connects their own Tolstoy workspace. The connection stops
 working when the user disconnects it in Tolstoy or loses access to that workspace.
 
-**Please use a redirect URI on your own domain** (for example `https://<your-app-domain>/oauth/tolstoy/callback`).
-We use that host to know which connections come from ShopVision.
+**Please use a redirect URI on your own domain** (for example `https://<your-app-domain>/oauth/tolstoy/callback`),
+and send us your callback hostname so we can attribute connections to your platform.
 
 Step-by-step setup for ChatGPT, Claude, Cursor, Claude Code, Codex and Gemini CLI:
 [Connect your agent](/agents/connect).
 
-## The tools for "ShopVision plan to Tolstoy content"
+## The tools: from your agent's content plan to content made by Tolstoy
 
 The server has about 40 tools. All are listed in [All MCP tools](/agents/reference/tools).
 These are the ones for this flow:
@@ -86,7 +89,7 @@ Two ways to work:
 
 ## Example 1: one ad image from a plan item
 
-Plan item from ShopVision: "Instagram feed ad, 4:5, the brand's best-selling hoodie, summer launch, bold
+Plan item from your agent: "Instagram feed ad, 4:5, the brand's best-selling hoodie, summer launch, bold
 headline space at the top."
 
 ```json
@@ -124,7 +127,7 @@ models and what each one is good at.
 
 ```json
 {"method": "tools/call", "params": {"name": "run_agent", "arguments": {
-  "message": "Content plan from ShopVision for next week: (1) three 9:16 UGC-style videos for the new denim line, hook in the first 2 seconds; (2) four 1:1 static ads for the sale, one per best seller; (3) a launch email: subject line, preview text, body copy and a hero image. Use the brand guidelines and the store's products."
+  "message": "Content plan for next week: (1) three 9:16 UGC-style videos for the new denim line, hook in the first 2 seconds; (2) four 1:1 static ads for the sale, one per best seller; (3) a launch email: subject line, preview text, body copy and a hero image. Use the brand guidelines and the store's products."
 }}}
 
 {"method": "tools/call", "params": {"name": "get_agent_chat",
@@ -143,9 +146,9 @@ The Tolstoy Agent writes the email copy (subject, preview text, body) and makes 
   Other video calls from a Free workspace are refused and not charged.
 - Product, media and model ids come only from the connected workspace.
 
-## Free access for ShopVision customers
+## Free access for your customers
 
-ShopVision customers get the normal Tolstoy Free plan. A new workspace starts on it when the user signs up during the OAuth flow, with no card needed. `get_usage` shows the balance and `freePlan: true`. On the Free plan, video is made only as 480p previews (see Costs and limits).
+Your customers get the normal Tolstoy Free plan. A new workspace starts on it when the user signs up during the OAuth flow, with no card needed. `get_usage` shows the balance and `freePlan: true`. On the Free plan, video is made only as 480p previews (see Costs and limits).
 
 ## Contact
 
