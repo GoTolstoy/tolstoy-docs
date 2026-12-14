@@ -1,6 +1,6 @@
 ---
 title: "Tolstoy SDK"
-description: "Send your own storefront events, such as clicks on a button, to Tolstoy analytics with the Tolstoy SDK, and read their counts with the Tolstoy CLI or MCP."
+description: "Send your own storefront events, such as clicks on a button, to Tolstoy analytics with the Tolstoy SDK, and read their counts with the Tolstoy MCP server."
 ---
 
 The Tolstoy SDK, also called the [E-commerce Analytics SDK](/agents/ecommerce-analytics), sends your own events to Tolstoy analytics. Use it to count anything that shoppers do on your storefront, for example how many times shoppers click **Expand product details**.
@@ -27,7 +27,7 @@ document.querySelector('#expand-details').addEventListener('click', () => {
 
 | Value | What it is |
 |---|---|
-| `appKey` | The app key of your workspace. In Tolstoy, go to **Settings** → **API, MCP & CLI** → **API**, and copy **App Key**. With the Tolstoy MCP, `list_workspaces` returns it as `currentAppKey`. The app key is not a secret. |
+| `appKey` | The app key of your workspace. In Tolstoy, copy **App Key** from [API settings](https://platform.gotolstoy.com/settings/api-keys). With the Tolstoy MCP, `list_workspaces` returns it as `currentAppKey`. The app key is not a secret. |
 | `eventName` | The first argument of `track()`. Tolstoy records the event as `tolstoy-sdk.<eventName>`, for example `tolstoy-sdk.expand_product_details`. With its prefix, the name can have up to 200 characters. |
 | Parameters | The optional second argument of `track()`: an object of strings, numbers and booleans. Tolstoy keeps it with the event. As JSON, it can have up to about 10,000 characters. |
 
@@ -62,14 +62,10 @@ The report does not show today's events, so check the requests. The SDK sends ea
 
 The report reads tables that Tolstoy builds each night. It covers full UTC days before today. The events of today show after the next build, from about 06:30 UTC.
 
-With the [Tolstoy CLI](/agents/cli):
+[Connect your agent](/agents/connect) and call [`get_store_analytics`](/agents/reference/store-analytics#get_store_analytics) with the `details` section. This example requests the first nine days of November.
 
-```bash
-tolstoy analytics get-store-analytics \
-  --date-from 2026-11-01 \
-  --date-to 2026-11-09 \
-  --sections '["details"]' \
-  --json
+```json
+{"dateFrom": "2026-11-01", "dateTo": "2026-11-09", "sections": ["details"]}
 ```
 
 In the details, `events` lists each of your events with the widget type `tolstoy-sdk`, its name, the number of events and the number of shoppers who sent it:
@@ -78,9 +74,5 @@ In the details, `events` lists each of your events with the widget type `tolstoy
 { "widgetType": "tolstoy-sdk", "eventName": "tolstoy-sdk.expand_product_details", "events": 412, "shoppers": 298 }
 ```
 
-- `--app-url` selects a store from `tolstoy stores list`. Without it, the CLI uses your default store.
-- `--channel` (`web` or `app`) limits the report to your website or your Tapcart app.
-
-With the [Tolstoy MCP](/agents/connect), the `get_store_analytics` tool returns the same report. Ask for the `details` section.
-
-The CLI and the MCP read only the stores of the workspace that you signed in to.
+- `appUrl` selects a store in the connected workspace. If you omit it, the report uses the largest live store in that workspace.
+- `channel` limits the report to your website (`web`) or your Tapcart app (`app`). Omit it to include both.

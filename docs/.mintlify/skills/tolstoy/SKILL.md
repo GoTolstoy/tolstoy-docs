@@ -4,7 +4,7 @@ description: Use when building AI agents that create product images and videos
   for e-commerce brands. Reach for this skill when you need to generate on-model
   photos, lifestyle scenes, product shots, or video content with brand context,
   product catalog integration, and creative direction. Use for agents connected
-  via MCP (ChatGPT, Claude, Cursor) or CLI for terminal/script-based workflows.
+  via MCP (ChatGPT, Claude, Cursor or Codex).
 metadata:
   mintlify-proj: tolstoy
   version: "1.0"
@@ -14,7 +14,7 @@ metadata:
 
 ## Product summary
 
-Tolstoy is an AI content creation platform for e-commerce brands. It provides agents with brand context (logos, colors, fonts), product catalog access, a media library, and tools to generate images, videos, music, and speech. Connect via the Tolstoy MCP server (`https://apilb.gotolstoy.com/mcp/v1/mcp`) for ChatGPT, Claude, Cursor, or Codex, or use the CLI (`@tolstoy-ai/cli`) for terminal and script workflows. All generations spend workspace credits and save to the media library. See [Tolstoy for AI agents](https://developers.gotolstoy.com/agents/overview) for the primary docs.
+Tolstoy is an AI content creation platform for e-commerce brands. It provides agents with brand context (logos, colors, fonts), product catalog access, a media library, and tools to generate images, videos, music, and speech. Connect via the Tolstoy MCP server (`https://apilb.gotolstoy.com/mcp/v1/mcp`) for ChatGPT, Claude, Cursor, or Codex. All generations spend workspace credits and save to the media library. See [Tolstoy for AI agents](https://developers.gotolstoy.com/agents/overview) for the primary docs.
 
 ## When to use
 
@@ -33,9 +33,8 @@ Tolstoy is an AI content creation platform for e-commerce brands. It provides ag
 | Client | Steps |
 | - | - |
 | **Claude** | Settings → Connectors → Add custom connector. Name: `Tolstoy`. URL: `https://apilb.gotolstoy.com/mcp/v1/mcp`. Click Connect, sign in. |
-| **ChatGPT** | Tolstoy platform → Settings → API, MCP & CLI → MCP → Open Tolstoy in ChatGPT. Sign in and approve. |
+| **ChatGPT** | In [MCP settings](https://platform.gotolstoy.com/settings/api-keys?tab=mcp), select ChatGPT and click Open Tolstoy in ChatGPT. Sign in and approve. |
 | **Cursor** | Add to `~/.cursor/mcp.json`: `{"mcpServers": {"tolstoy": {"url": "https://apilb.gotolstoy.com/mcp/v1/mcp"}}}` |
-| **CLI** | `npm install -g @tolstoy-ai/cli` then `tolstoy auth login <api-key>` (create key in Tolstoy platform Settings → API, MCP & CLI). |
 
 ### Core MCP tools (28 total)
 
@@ -56,18 +55,6 @@ Tolstoy is an AI content creation platform for e-commerce brands. It provides ag
 | `get_agent_chat` | Read Tolstoy Agent response | Yes | No |
 | `list_skills` / `get_skill` | Load creative skills before generation | Yes | No |
 | `get_usage` | Check credit balance and period usage | Yes | No |
-
-### CLI command structure
-
-```bash
-tolstoy <service> <command> [flags]
-tolstoy products search-products --json
-tolstoy brand get-brand-context --app-url example.com
-tolstoy ai-widgets list-projects
-tolstoy models get-models
-```
-
-Key services: `products`, `brand`, `media`, `models`, `ai-widgets`, `billing`, `folders`, `meta-ads`.
 
 ### Image generation modes
 
