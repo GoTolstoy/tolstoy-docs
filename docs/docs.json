@@ -30,7 +30,6 @@
                 "$ref": "./agents/reference/nav.json"
               },
               "agents/creative-skills",
-              "agents/cli",
               "agents/ecommerce-analytics",
               "agents/partners",
               "agents/retired-servers"
@@ -177,7 +176,15 @@
     },
     {
       "source": "/cli/overview",
-      "destination": "/agents/cli"
+      "destination": "/agents/connect"
+    },
+    {
+      "source": "/agents/cli",
+      "destination": "/agents/connect"
+    },
+    {
+      "source": "/agents/reference/cli-commands",
+      "destination": "/agents/reference/tools"
     }
   ]
 }

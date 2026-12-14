@@ -1,6 +1,6 @@
 ---
 title: "E-commerce Analytics SDK"
-description: "Free e-commerce analytics for a store that you or your AI agent builds: track storefront events such as product views and add to carts with the E-commerce Analytics SDK, and read how many times each event happened and how many shoppers sent it with the Tolstoy CLI or MCP."
+description: "Free e-commerce analytics for a store that you or your AI agent builds: track storefront events such as product views and add to carts with the E-commerce Analytics SDK, and read how many times each event happened and how many shoppers sent it with the Tolstoy MCP server."
 ---
 
 This page takes an AI agent from no Tolstoy account to reading the analytics events of the store that it builds, using the E-commerce Analytics SDK (the `TolstoySDK` package). It also says what Tolstoy measures and what it does not, so that you can tell your client before you start.
@@ -38,30 +38,19 @@ You do not need a Tolstoy widget on the store. Tolstoy also makes shoppable vide
 Two steps run on Tolstoy pages in a browser, not through an API:
 
 1. Sign-up. It uses a Google account, or an email address and a password with a 6-digit code that Tolstoy sends to that address. You need a browser and access to that inbox.
-2. The approval of the sign-in of the Tolstoy CLI or the Tolstoy MCP, on the page that the sign-in opens.
+2. Approve access to your workspace when your MCP client opens the Tolstoy sign-in page.
 
 If you cannot use a browser or read the inbox, ask the person that you work for to do these steps.
 
 ## 1. Create the account and sign in
 
-With the [Tolstoy CLI](/agents/cli):
-
-```bash
-npm install -g @tolstoy-ai/cli
-tolstoy auth signup
-```
-
-`tolstoy auth signup` opens the Tolstoy sign-up page in the browser, and prints its link in case the browser does not open. After sign-up, the browser goes to the CLI sign-in page. Click **Sign in** there, and the CLI saves its key. If the account already exists, run `tolstoy auth login` instead. `tolstoy auth status` shows the account, app key and store that the CLI uses.
-
-With the [Tolstoy MCP](/agents/connect), sign up at https://platform.gotolstoy.com/signup. Then add the server `https://apilb.gotolstoy.com/mcp/v1/mcp` to your MCP client, and sign in to Tolstoy when the client asks. [Connect your agent](/agents/connect) has the command for each client.
+If you need an account, sign up at https://platform.gotolstoy.com/signup. Then add the server `https://apilb.gotolstoy.com/mcp/v1/mcp` to your MCP client, and sign in to Tolstoy when the client asks. [Connect your agent](/agents/connect) has the command for each client.
 
 ## 2. Get the app key
 
 The app key identifies the Tolstoy workspace. It is not a secret: it is in the code of every page that sends events.
 
-- With the CLI, copy the `App key:` value printed by `tolstoy auth signup`, `tolstoy auth login` or `tolstoy auth status`. Use it as the SDK's `appKey`, not the secret API key on the `Key:` line.
-- With the MCP, `list_workspaces` returns the app key as `currentAppKey`.
-- In Tolstoy, go to **Settings** → **API, MCP & CLI** → **API**, and copy **App Key** (https://platform.gotolstoy.com/settings/api-keys). The key is there on every plan, with no widget.
+The MCP tool `list_workspaces` returns the app key as `currentAppKey`. You can also copy **App Key** from [API settings](https://platform.gotolstoy.com/settings/api-keys) on any plan. Keep your secret API key out of storefront code.
 
 ## 3. Send events
 
@@ -100,25 +89,19 @@ The report leaves out events sent from a page whose address contains `localhost`
 
 ## 6. Read your events
 
-From about 06:30 UTC on the next day, ask for the report of the day that the deployed store sent the events:
+From about 06:30 UTC the next day, call [`get_store_analytics`](/agents/reference/store-analytics#get_store_analytics) with the UTC date when the store sent the events. This example requests one day of event data.
 
-```bash
-tolstoy analytics get-store-analytics \
-  --date-from 2026-11-16 \
-  --date-to 2026-11-16 \
-  --sections '["details"]' \
-  --json
+```json
+{"dateFrom": "2026-11-16", "dateTo": "2026-11-16", "sections": ["details"]}
 ```
 
 In the JSON, `events` lists each event name with its widget type, the number of events and the number of shoppers. Your events have the widget type `tolstoy-sdk` and the name `tolstoy-sdk.<name>`.
 
 - The period is whole UTC days, up to 180 days. A period that reaches today stops at the end of yesterday.
-- `--app-url` selects a store from `tolstoy stores list`. Without it, the CLI uses the store that it saved at sign-in. `scope.appUrl` in the report names the store that the report read, and `stores` lists all the stores of the workspace.
-
-With the MCP, call `get_store_analytics` with `dateFrom`, `dateTo` and `sections: ["details"]`. It returns the same report.
+- `appUrl` selects a store. If you omit it, the report uses the largest live store in the workspace. The report lists the available stores in `stores` and identifies the selected store in `scope.appUrl`.
 
 ## Tools for your agent
 
 - **Skills.** `npx skills@latest add https://developers.gotolstoy.com --skill ecommerce-analytics` installs the ecommerce-analytics skill into the project. It tells an agent what to measure in a store, which events to send, how to work out rates from the counts of the report, and how to judge a number against benchmarks per vertical from Tolstoy's store data. `npx skills@latest add https://developers.gotolstoy.com --skill store-analytics` installs the store-analytics skill, which tells an agent how to read the report and what each number means.
-- **Project note.** Add a note to the `AGENTS.md` file of the store's project: the store sends its events with the Tolstoy SDK, and `tolstoy analytics get-store-analytics` reads their counts. The next agent on the project then finds them.
-- **Reference.** [Tolstoy SDK](/storefront/tolstoy-sdk) for the SDK, [Tolstoy CLI](/agents/cli) for the CLI, and [Connect your agent](/agents/connect) for the MCP.
+- **Project note.** Add a note to the `AGENTS.md` file of the store's project: the store sends its events with the Tolstoy SDK, and the MCP tool `get_store_analytics` reads their counts. The next agent on the project then finds them.
+- **Reference.** See [Tolstoy SDK](/storefront/tolstoy-sdk) and [Connect your agent](/agents/connect).
