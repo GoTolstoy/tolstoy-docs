@@ -1,10 +1,10 @@
 ---
 title: "Connect your agent"
 sidebarTitle: "Connect"
-description: "Add the Tolstoy MCP server to ChatGPT, Claude, Cursor, Claude Code, Codex or another MCP client, and sign in with your Tolstoy account."
+description: "Connect Shopify Shell, ChatGPT, Claude, Cursor, Claude Code, Codex or another MCP client to the Tolstoy MCP server."
 ---
 
-The Tolstoy MCP is one server:
+Use the same Tolstoy MCP server URL for all clients.
 
 ```
 https://apilb.gotolstoy.com/mcp/v1/mcp
@@ -13,8 +13,34 @@ https://apilb.gotolstoy.com/mcp/v1/mcp
 It uses Streamable HTTP and OAuth 2.1 with PKCE. You do not paste a key. Your client opens a Tolstoy sign-in the first time it connects. The connection is bound to the workspace that you sign in to: its store catalog, media Library, saved models and creative skills.
 
 <Note>
-  The Tolstoy platform also shows these steps, with copy buttons, in [MCP settings](https://platform.gotolstoy.com/settings/api-keys?tab=mcp).
+  For ChatGPT, Claude and Cursor, you can also start in [MCP settings](https://platform.gotolstoy.com/settings/api-keys?tab=mcp) in Tolstoy.
 </Note>
+
+## Shopify Shell
+
+Use [Shopify Shell](https://shell.app/) to find product videos in your Tolstoy library. Connect Shell separately even if you already installed the Tolstoy app on your store.
+
+Copy this message into a chat with Sidekick in Shell.
+
+```text wrap
+Connect to the Tolstoy MCP server at
+https://apilb.gotolstoy.com/mcp/v1/mcp
+```
+
+You can also add the server manually.
+
+1. In Shell, open **Settings**. Under **Agents**, select **Connections**.
+2. Select **Add custom MCP server**.
+3. Paste `https://apilb.gotolstoy.com/mcp/v1/mcp` into **Server URL** and select **Connect**.
+
+In either case, sign in to Tolstoy in the window that Shell opens. Check that the workspace belongs to your store before you approve access.
+
+To check the connection, send this message to Sidekick.
+
+```text wrap
+Show me three recent product videos from my Tolstoy library.
+Leave my store unchanged.
+```
 
 ## ChatGPT
 
