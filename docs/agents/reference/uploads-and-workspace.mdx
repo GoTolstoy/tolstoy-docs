@@ -136,7 +136,7 @@ Puts the user's own images and videos in the workspace Library. With files, save
 
 ## get_usage
 
-Reads the workspace's credit balances and usage for this billing period. studio (Tolstoy Agent and generations), shopper (AI Sales Agent) and widget-ai (Widget Builder) each give the credits available, the period allowance and the percentage left. player (Shoppable Videos) gives the storefront video views used and the period limit, null when unlimited. freePlan is true when the workspace is on the Free plan, where video is made only as 480p previews.
+Reads the workspace's credit balances, usage for this billing period, and automatic reload settings. studio (Tolstoy Agent and generations), shopper (AI Sales Agent) and widget-ai (Widget Builder) each give the credits available, the period allowance and the percentage left. player (Shoppable Videos) gives the storefront video views used and the period limit, null when unlimited. autoReload gives the settings of studio and shopper, each with its own switch: enabled, source, triggerThresholdCredits, reloadCostDollars, creditsPerReload and blocker, the reason it is off now; with paid_period_not_started it turns on when the paid period starts. The user changes these settings on the billing page, at topUpUrl. freePlan is true when the workspace is on the Free plan, where video is made only as 480p previews.
 
 <Accordion title="Input schema">
 
@@ -169,7 +169,7 @@ Lists the Tolstoy workspaces the signed-in user is a member of, each with its na
 
 ## switch_workspace
 
-Binds this connection to another Tolstoy workspace the user is a member of. Every later call on this connection reads the new workspace: its brand profile, store catalog, media Library, saved models, templates, projects and credits. The team resets to the new workspace's Main team, and the store to its first connected store. Ids read from the previous workspace do not resolve in the new one. Other apps connected to Tolstoy keep their own workspaces.
+Binds this connection to another Tolstoy workspace the user is a member of. Every later call on this connection reads the new workspace. The team resets to its Main team. No store is selected. Ids read from the previous workspace do not resolve in the new one. Other apps connected to Tolstoy keep their own workspaces.
 
 <Accordion title="Input schema">
 
@@ -194,7 +194,7 @@ Binds this connection to another Tolstoy workspace the user is a member of. Ever
 
 ## open_tolstoy
 
-Opens the Tolstoy panel in this chat, where the user browses the workspace's Library, saved models, templates and conversations, and uploads files by hand. Items the user selects in the panel reach this chat as context; selecting an item starts no work.
+Opens Tolstoy's home: a gallery of ready-made use cases, each with an example result. Its Try button puts a use case's prompt in the user's message box without sending it. Call it only when the user asks to open Tolstoy.
 
 <Accordion title="Input schema">
 

@@ -14,7 +14,13 @@ Reads the brand profile of the store connected to this workspace: name, website,
 ```json
 {
   "type": "object",
-  "properties": {},
+  "properties": {
+    "appUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact catalog URL in this workspace. Required when there are multiple catalogs."
+    }
+  },
   "additionalProperties": false,
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
@@ -32,6 +38,11 @@ Searches the product catalog of the store connected to this workspace. Each prod
 {
   "type": "object",
   "properties": {
+    "appUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact catalog URL in this workspace. Required when there are multiple catalogs."
+    },
     "searchTerm": {
       "type": "string",
       "minLength": 1,
@@ -101,7 +112,7 @@ Searches the product catalog of the store connected to this workspace. Each prod
 
 ## connect_products
 
-Opens the Tolstoy panel where the user connects the workspace's product catalog: a Shopify store, which its owner approves on Shopify, a CSV or TSV product file, a product feed URL, or a source the Tolstoy platform connects. Product tools read the connected catalog. The result states the workspace's current catalog.
+Lists this workspace's product catalogs with their appUrl and the Tolstoy platform link to connect another catalog: a Shopify store, a CSV or TSV product file, a product feed URL, or another supported source. Product tools read the connected catalog.
 
 <Accordion title="Input schema">
 
@@ -118,7 +129,7 @@ Opens the Tolstoy panel where the user connects the workspace's product catalog:
 
 ## search_media
 
-Searches the workspace's Library: its finished videos and images, uploaded, imported from social platforms, or generated, newest first. AI drafts are generated items not yet published. Each item has one id, its MediaDB file with URLs and renditions, its tagged products for this store, and originalUrl, the stored source file, when that file can be served. Pages with nextCursor.
+Searches the workspace's Library: its finished videos and images, uploaded, imported from social platforms, or generated, newest first. AI drafts are generated items not yet published. Each item has one id, its MediaDB file with URLs and renditions, its tagged products grouped by store, and originalUrl, the stored source file, when that file can be served. Pages with nextCursor.
 
 <Accordion title="Input schema">
 
@@ -168,7 +179,7 @@ Searches the workspace's Library: its finished videos and images, uploaded, impo
 
 ## get_media
 
-Reads Library items by id, as they are saved now. Each item has its status, its MediaDB file with URLs and renditions, its tagged products and playlists for this store, its creator and expiration date, and originalUrl, the stored source file, when that file can be served. An expired item is hidden from the Library and from storefront widgets. Ids this workspace cannot see are left out.
+Reads Library items by id, as they are saved now. Each item has its status, its MediaDB file with URLs and renditions, its tagged products and playlists grouped by store, its creator and expiration date, and originalUrl, the stored source file, when that file can be served. An expired item is hidden from the Library and from storefront widgets. Ids this workspace cannot see are left out.
 
 <Accordion title="Input schema">
 
@@ -200,8 +211,8 @@ Reads Library items by id, as they are saved now. Each item has its status, its 
 Use this when the user wants to rename, star, credit a creator on, set an expiration date on, or tag products on a media item. Updates one media item's name, star, creator, expiration date, and product tags. Fields left out keep their current value.
 The creator is a handle on TikTok or Instagram, stored without the leading @, and is the credit the Library and widgets show for that media.
 The expiration date is not a label. From that day Tolstoy hides the item from the Library and from every widget filled from a Library search, so a wrong date silently removes it from the storefront, and a date already past hides it at once.
-A product tag makes media shoppable: the item shows with that product, joins the product-tagged media most widgets are filled from, and can appear on the product's own page. A new tag is added beside the existing ones unless replaceExistingProductTags removes them. Product tagging belongs to the Main workspace.
-Creator, expiration date and product tags belong to the user's own Library media; an AI draft (source studio) takes only name and favorite. Repeating the same call changes nothing further.
+A product tag makes media shoppable: the item shows with that product, joins the product-tagged media most widgets are filled from, and can appear on the product's own page. A new tag is added beside the existing ones unless replaceExistingProductTags removes them. Draft approval and team visibility remain unchanged.
+Creator and expiration date belong to the user's own Library media. Product tags apply to accessible Library media and Studio drafts. Repeating the same call changes nothing further.
 
 <Accordion title="Input schema">
 
@@ -251,10 +262,15 @@ Creator, expiration date and product tags belong to the user's own Library media
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "The first day the item is hidden, as YYYY-MM-DD. Library media only."
     },
+    "appUrl": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For product tags only. Exact catalog URL in this workspace. Required when there are multiple catalogs."
+    },
     "externalProductId": {
       "type": "string",
       "minLength": 1,
-      "description": "The externalProductId of a store product to tag on the item. Library media only."
+      "description": "The externalProductId of a store product to tag on the item, including a Studio draft."
     },
     "variantId": {
       "type": "string",
